@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HRRS.Core/HRRS.Core.csproj" />
+    <ProjectReference Include="../HRRS.Infrastructure/HRRS.Infrastructure.csproj" />
+    <ProjectReference Include="../HRRS.API/HRRS.API.csproj" />
+  </ItemGroup>
+</Project>
