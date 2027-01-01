@@ -10,18 +10,23 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
     {
         builder.ToTable("Role");
 
-        builder.HasKey(r => r.RoleId);
+        builder.HasKey(role => role.RoleId);
 
-        builder.Property(r => r.RoleName)
+        builder.Property(role => role.RoleName)
             .HasMaxLength(30)
             .IsRequired();
 
-        builder.HasIndex(r => r.RoleName)
+        builder.HasIndex(role => role.RoleName)
             .IsUnique();
 
         builder.ToTable(table =>
             table.HasCheckConstraint(
                 "CK_Role_RoleName",
                 "[RoleName] IN ('Guest', 'Receptionist', 'Administrator')"));
+
+        builder.HasData(
+            new Role { RoleId = 1, RoleName = "Guest" },
+            new Role { RoleId = 2, RoleName = "Receptionist" },
+            new Role { RoleId = 3, RoleName = "Administrator" });
     }
 }
