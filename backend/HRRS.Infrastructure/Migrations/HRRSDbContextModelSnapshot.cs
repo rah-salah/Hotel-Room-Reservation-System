@@ -30,13 +30,39 @@ namespace HRRS.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FacilityId"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("FacilityName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("FacilityId");
 
-                    b.ToTable("Facilities");
+                    b.HasIndex("FacilityName")
+                        .IsUnique();
+
+                    b.ToTable("Facility", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            FacilityId = 1,
+                            FacilityName = "Wi-Fi"
+                        },
+                        new
+                        {
+                            FacilityId = 2,
+                            FacilityName = "Air Conditioning"
+                        },
+                        new
+                        {
+                            FacilityId = 3,
+                            FacilityName = "Television"
+                        },
+                        new
+                        {
+                            FacilityId = 4,
+                            FacilityName = "Mini Fridge"
+                        });
                 });
 
             modelBuilder.Entity("HRRS.Core.Entities.Guest", b =>
@@ -290,21 +316,38 @@ namespace HRRS.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoomId"));
 
+                    b.Property<int>("Floor")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("OperationalStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("RoomNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("RoomTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("RoomId");
 
+                    b.HasIndex("RoomNumber")
+                        .IsUnique();
+
                     b.HasIndex("RoomTypeId");
 
-                    b.ToTable("Rooms");
+                    b.ToTable("Room", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Room_OperationalStatus", "[OperationalStatus] IN ('Ready', 'Occupied', 'Needs Cleaning', 'Under Maintenance')");
+                        });
                 });
 
             modelBuilder.Entity("HRRS.Core.Entities.RoomType", b =>
@@ -320,44 +363,135 @@ namespace HRRS.Infrastructure.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("PricePerNight")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.HasKey("RoomTypeId");
 
-                    b.ToTable("RoomTypes");
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("RoomType", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RoomType_Capacity", "[Capacity] >= 1");
+
+                            t.HasCheckConstraint("CK_RoomType_PricePerNight", "[PricePerNight] > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            RoomTypeId = 1,
+                            Capacity = 2,
+                            Description = "Standard room for up to two guests.",
+                            IsActive = true,
+                            Name = "Standard",
+                            PricePerNight = 100m
+                        },
+                        new
+                        {
+                            RoomTypeId = 2,
+                            Capacity = 3,
+                            Description = "Deluxe room for up to three guests.",
+                            IsActive = true,
+                            Name = "Deluxe",
+                            PricePerNight = 150m
+                        },
+                        new
+                        {
+                            RoomTypeId = 3,
+                            Capacity = 4,
+                            Description = "Suite for up to four guests.",
+                            IsActive = true,
+                            Name = "Family Suite",
+                            PricePerNight = 250m
+                        });
                 });
 
             modelBuilder.Entity("HRRS.Core.Entities.RoomTypeFacility", b =>
                 {
-                    b.Property<int>("RoomTypeFacilityId")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("RoomTypeId")
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoomTypeFacilityId"));
 
                     b.Property<int>("FacilityId")
                         .HasColumnType("int");
 
-                    b.Property<int>("RoomTypeId")
-                        .HasColumnType("int");
-
-                    b.HasKey("RoomTypeFacilityId");
+                    b.HasKey("RoomTypeId", "FacilityId");
 
                     b.HasIndex("FacilityId");
 
-                    b.HasIndex("RoomTypeId");
+                    b.ToTable("RoomTypeFacility", (string)null);
 
-                    b.ToTable("RoomTypeFacilities");
+                    b.HasData(
+                        new
+                        {
+                            RoomTypeId = 1,
+                            FacilityId = 1
+                        },
+                        new
+                        {
+                            RoomTypeId = 1,
+                            FacilityId = 2
+                        },
+                        new
+                        {
+                            RoomTypeId = 1,
+                            FacilityId = 3
+                        },
+                        new
+                        {
+                            RoomTypeId = 2,
+                            FacilityId = 1
+                        },
+                        new
+                        {
+                            RoomTypeId = 2,
+                            FacilityId = 2
+                        },
+                        new
+                        {
+                            RoomTypeId = 2,
+                            FacilityId = 3
+                        },
+                        new
+                        {
+                            RoomTypeId = 2,
+                            FacilityId = 4
+                        },
+                        new
+                        {
+                            RoomTypeId = 3,
+                            FacilityId = 1
+                        },
+                        new
+                        {
+                            RoomTypeId = 3,
+                            FacilityId = 2
+                        },
+                        new
+                        {
+                            RoomTypeId = 3,
+                            FacilityId = 3
+                        },
+                        new
+                        {
+                            RoomTypeId = 3,
+                            FacilityId = 4
+                        });
                 });
 
             modelBuilder.Entity("HRRS.Core.Entities.UserAccount", b =>
@@ -472,7 +606,7 @@ namespace HRRS.Infrastructure.Migrations
                     b.HasOne("HRRS.Core.Entities.RoomType", "RoomType")
                         .WithMany("Rooms")
                         .HasForeignKey("RoomTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("RoomType");
@@ -483,13 +617,13 @@ namespace HRRS.Infrastructure.Migrations
                     b.HasOne("HRRS.Core.Entities.Facility", "Facility")
                         .WithMany("RoomTypeFacilities")
                         .HasForeignKey("FacilityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HRRS.Core.Entities.RoomType", "RoomType")
                         .WithMany("RoomTypeFacilities")
                         .HasForeignKey("RoomTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Facility");

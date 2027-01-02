@@ -11,16 +11,29 @@ public class RoomTypeFacilityConfiguration
     {
         builder.ToTable("RoomTypeFacility");
 
-        builder.HasKey(rtf => new { rtf.RoomTypeId, rtf.FacilityId });
+        builder.HasKey(link => new { link.RoomTypeId, link.FacilityId });
 
-        builder.HasOne(rtf => rtf.RoomType)
-            .WithMany(rt => rt.RoomTypeFacilities)
-            .HasForeignKey(rtf => rtf.RoomTypeId)
+        builder.HasOne(link => link.RoomType)
+            .WithMany(roomType => roomType.RoomTypeFacilities)
+            .HasForeignKey(link => link.RoomTypeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(rtf => rtf.Facility)
-            .WithMany(f => f.RoomTypeFacilities)
-            .HasForeignKey(rtf => rtf.FacilityId)
+        builder.HasOne(link => link.Facility)
+            .WithMany(facility => facility.RoomTypeFacilities)
+            .HasForeignKey(link => link.FacilityId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasData(
+            new { RoomTypeId = 1, FacilityId = 1 },
+            new { RoomTypeId = 1, FacilityId = 2 },
+            new { RoomTypeId = 1, FacilityId = 3 },
+            new { RoomTypeId = 2, FacilityId = 1 },
+            new { RoomTypeId = 2, FacilityId = 2 },
+            new { RoomTypeId = 2, FacilityId = 3 },
+            new { RoomTypeId = 2, FacilityId = 4 },
+            new { RoomTypeId = 3, FacilityId = 1 },
+            new { RoomTypeId = 3, FacilityId = 2 },
+            new { RoomTypeId = 3, FacilityId = 3 },
+            new { RoomTypeId = 3, FacilityId = 4 });
     }
 }
