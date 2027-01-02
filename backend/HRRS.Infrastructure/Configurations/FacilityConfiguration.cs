@@ -10,13 +10,19 @@ public class FacilityConfiguration : IEntityTypeConfiguration<Facility>
     {
         builder.ToTable("Facility");
 
-        builder.HasKey(f => f.FacilityId);
+        builder.HasKey(facility => facility.FacilityId);
 
-        builder.Property(f => f.FacilityName)
+        builder.Property(facility => facility.FacilityName)
             .HasMaxLength(100)
             .IsRequired();
 
-        builder.HasIndex(f => f.FacilityName)
+        builder.HasIndex(facility => facility.FacilityName)
             .IsUnique();
+
+        builder.HasData(
+            new Facility { FacilityId = 1, FacilityName = "Wi-Fi" },
+            new Facility { FacilityId = 2, FacilityName = "Air Conditioning" },
+            new Facility { FacilityId = 3, FacilityName = "Television" },
+            new Facility { FacilityId = 4, FacilityName = "Mini Fridge" });
     }
 }
